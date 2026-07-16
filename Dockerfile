@@ -6,7 +6,7 @@
 # services: containers are not needed (Railway containers are non-privileged,
 # so Docker-in-Docker / service containers cannot run).
 # Postgres is started per-job by a Start Postgres workflow step (initdb /tmp, trust auth).
-FROM myoung34/github-runner:latest
+FROM myoung34/github-runner:ubuntu-jammy
 
 USER root
 ENV DEBIAN_FRONTEND=noninteractive
