@@ -14,10 +14,10 @@ A startup wrapper removes stale local registration files before delegating to th
 - `LABELS=self-hosted,railway`
 - `EPHEMERAL=true`
 - `DISABLE_AUTO_UPDATE=true`
-- `UNSET_CONFIG_VARS=true`
+- `UNSET_CONFIG_VARS=false`
 - `GITHUB_HOST=github.com`
 
-Ephemeral mode ensures GitHub never assigns a second job to a runner with residue from the first. Railway recreates capacity according to the autoscaler replica target.
+Ephemeral mode ensures GitHub never assigns a second job to a runner with residue from the first. Railway recreates capacity according to the autoscaler replica target. Configuration credentials must remain available to the upstream signal handler so idle scale-down can deregister the runner cleanly.
 
 ## Toolchain
 
