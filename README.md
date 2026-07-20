@@ -1,17 +1,34 @@
-# github-runner (custom image)
+# github-runner
 
-Custom self-hosted GitHub Actions runner image for the Inloop Studio org, deployed as the github-runner Railway service in the github-runner project.
+Custom self-hosted GitHub Actions runner image for the Inloop Studio organization, deployed as the `github-runner` Railway service.
 
-Built on myoung34/github-runner, which registers and runs the runner from env vars. This image adds the Rails CI toolchain and a local Postgres so GitHub Actions services containers are not needed (Railway containers are non-privileged; Docker-in-Docker / service containers cannot run).
+The image is based on `myoung34/github-runner:ubuntu-jammy` and adds the Rails CI toolchain plus local PostgreSQL. Railway containers are non-privileged, so workflows start a throwaway PostgreSQL cluster in `/tmp` instead of using Docker service containers.
 
-Expected service variables (unchanged from the base image):
-- ACCESS_TOKEN: GitHub fine-grained PAT with org permission Self-hosted runners: Read and write
-- RUNNER_SCOPE: org
-- ORG_NAME: inloopstudio-team
-- LABELS: self-hosted,railway
-- EPHEMERAL: true
-- GITHUB_HOST: github.com
+A startup wrapper removes stale local registration files before delegating to the upstream entrypoint. This prevents restart loops when Railway restarts a container after deregistration was interrupted.
 
-Local Postgres: each job starts a throwaway Postgres cluster in /tmp via initdb (trust auth) in a Start Postgres workflow step, then uses DATABASE_URL postgres://postgres:postgres@localhost:5432. Fresh DB per ephemeral runner; no Docker, no shared state.
+## Required service variables
 
-Toolchain: Ruby (installed per-job by ruby/setup-ruby@v1 from .ruby-version), Node 20 + yarn 1, build-essential, libvips, libpq/libsqlite3 dev, postgresql.
+- `APP_ID` and `APP_PRIVATE_KEY`, or an equivalent supported GitHub credential
+- `RUNNER_SCOPE=org`
+- `ORG_NAME=inloopstudio-team`
+- `LABELS=self-hosted,railway`
+- `EPHEMERAL=true`
+- `DISABLE_AUTO_UPDATE=true`
+- `UNSET_CONFIG_VARS=true`
+- `GITHUB_HOST=github.com`
+
+Ephemeral mode ensures GitHub never assigns a second job to a runner with residue from the first. Railway recreates capacity according to the autoscaler replica target.
+
+## Toolchain
+
+- Ubuntu 22.04
+- Ruby installed per job by `ruby/setup-ruby`
+- Node.js 20 and Yarn 1
+- PostgreSQL, build-essential, libvips, libpq, SQLite, and libsodium development packages
+
+## Validation
+
+```sh
+bash -n runner-entrypoint.sh
+docker build -t github-runner:local .
+```

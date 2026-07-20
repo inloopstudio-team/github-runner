@@ -15,4 +15,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 
 RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && apt-get install -y --no-install-recommends nodejs && npm install -g yarn@1.22.22 && rm -rf /var/lib/apt/lists/*
 
-# Entrypoint is inherited from the base image (runner registration + run).
+COPY runner-entrypoint.sh /runner-entrypoint.sh
+RUN chmod +x /runner-entrypoint.sh
+
+ENTRYPOINT ["/runner-entrypoint.sh"]
+CMD ["./bin/Runner.Listener", "run", "--startuptype", "service"]
