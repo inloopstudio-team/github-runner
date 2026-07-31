@@ -15,6 +15,20 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 
 RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && apt-get install -y --no-install-recommends nodejs && npm install -g yarn@1.22.22 && rm -rf /var/lib/apt/lists/*
 
+# Agency agent toolchain: the pi coding agent plus the pi-ledger (billing
+# notarization) and pi-tps (telemetry) extensions, baked for headless dispatch
+# workflows (see discovery-inloop-runway/.github/workflows/agent-dispatch.yml).
+# Extensions are installed into /etc/pi-agency/agent so any runtime user can seed
+# them into their own config via /usr/local/bin/agency-env.sh.
+ENV PI_TELEMETRY=0
+RUN npm install -g --ignore-scripts @earendil-works/pi-coding-agent \
+ && PI_CODING_AGENT_DIR=/etc/pi-agency/agent pi install npm:@monotykamary/pi-ledger \
+ && PI_CODING_AGENT_DIR=/etc/pi-agency/agent pi install npm:@monotykamary/pi-tps \
+ && chmod -R a+rX /etc/pi-agency
+
+COPY agency-env.sh /usr/local/bin/agency-env.sh
+RUN chmod +x /usr/local/bin/agency-env.sh
+
 COPY runner-entrypoint.sh /runner-entrypoint.sh
 RUN chmod +x /runner-entrypoint.sh
 
