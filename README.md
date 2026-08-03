@@ -26,6 +26,35 @@ Ephemeral mode ensures GitHub never assigns a second job to a runner with residu
 - Node.js 20 and Yarn 1
 - PostgreSQL, build-essential, libvips, libpq, SQLite, and libsodium development packages
 
+
+## Agency agent toolchain
+
+The image bakes the [pi](https://github.com/earendil-works/pi-coding-agent)
+coding agent plus two metering extensions so headless agent runs produce
+billable, notarized evidence without per-job installs:
+
+- **pi** — installed globally via npm (`@earendil-works/pi-coding-agent`).
+- **pi-ledger** (`npm:@monotykamary/pi-ledger`) — meters agent
+  turns into a per-session sidecar JSONL and seals it with a hash chain plus an
+  Ed25519 signature (`docs/notarization.md` in that repo).
+- **pi-tps** (`npm:@monotykamary/pi-tps`) — high-fidelity generation/stall
+  telemetry that pi-ledger consumes when present.
+
+Extensions live in `/etc/pi-agency/agent` so any runtime user can seed them:
+workflows `source /usr/local/bin/agency-env.sh`, which fails fast unless
+`PI_LEDGER_IDENTITY_B64` (base64 32-byte Ed25519 seed, the agency CI attestation
+identity) is present, copies the baked extensions into `$HOME/.pi/agent` when
+empty, and exports `AGENCY_LEDGER_SESSION_DIR` (the sidecar directory). The
+calling workflow runs pi headless, opens its PR, and POSTs the session sidecar
+to the studio-issued `upload_url` with a bearer `upload_token` — the dispatch
+contract is specified in `app.inloop.studio/docs/serverless_agency_protocol.md`.
+Registering the identity's `kid` in app.inloop.studio admin (LedgerIdentity) is
+what makes runner-produced sessions attestable; unsigned runs are rejected
+server-side.
+
+This changes nothing about runner registration or scaling: replicas stay
+ephemeral, registration still flows through `runner-entrypoint.sh`, and the
+autoscaler needs no awareness of agency jobs.
 ## Validation
 
 ```sh
