@@ -13,7 +13,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl gnupg tar xz-utils unzip git build-essential libssl-dev libreadline-dev zlib1g-dev libyaml-dev libffi-dev libxml2-dev libxslt1-dev libglib2.0-dev libvips-dev libpq-dev libsqlite3-dev libsodium-dev postgresql postgresql-contrib tzdata && rm -rf /var/lib/apt/lists/*
 
-RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && apt-get install -y --no-install-recommends nodejs && npm install -g yarn@1.22.22 && rm -rf /var/lib/apt/lists/*
+RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && apt-get install -y --no-install-recommends nodejs && npm install -g yarn@1.22.22 && rm -rf /var/lib/apt/lists/*
 
 # Agency agent toolchain: the pi coding agent plus the pi-ledger (billing
 # notarization) and pi-tps (telemetry) extensions, baked for headless dispatch
