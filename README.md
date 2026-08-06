@@ -24,7 +24,7 @@ Ephemeral mode ensures GitHub never assigns a second job to a runner with residu
 - Ubuntu 22.04
 - Ruby installed per job by `ruby/setup-ruby`
 - Node.js 22 and Yarn 1
-- PostgreSQL, build-essential, libvips, libpq, SQLite, and libsodium development packages
+- PostgreSQL, build-essential, Autotools/libtool, libvips, libpq, SQLite, and libsodium development packages
 
 
 ## Agency agent toolchain
