@@ -21,7 +21,7 @@ RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && apt-get install
 # Extensions are installed into /etc/pi-agency/agent so any runtime user can seed
 # them into their own config via /usr/local/bin/agency-env.sh.
 ENV PI_TELEMETRY=0
-RUN npm install -g --ignore-scripts @earendil-works/pi-coding-agent \
+RUN npm install -g --ignore-scripts @earendil-works/pi-coding-agent@0.83.0 \
  && PI_CODING_AGENT_DIR=/etc/pi-agency/agent pi install npm:@monotykamary/pi-ledger \
  && PI_CODING_AGENT_DIR=/etc/pi-agency/agent pi install npm:@monotykamary/pi-tps \
  && chmod -R a+rX /etc/pi-agency

@@ -33,7 +33,7 @@ The image bakes the [pi](https://github.com/earendil-works/pi-coding-agent)
 coding agent plus two metering extensions so headless agent runs produce
 billable, notarized evidence without per-job installs:
 
-- **pi** — installed globally via npm (`@earendil-works/pi-coding-agent`).
+- **pi** — installed globally via npm (`@earendil-works/pi-coding-agent@0.83.0`).
 - **pi-ledger** (`npm:@monotykamary/pi-ledger`) — meters agent
   turns into a per-session sidecar JSONL and seals it with a hash chain plus an
   Ed25519 signature (`docs/notarization.md` in that repo).
