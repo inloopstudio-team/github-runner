@@ -2,7 +2,7 @@
 
 Custom self-hosted GitHub Actions runner image for the Inloop Studio organization, deployed as the `github-runner` Railway service.
 
-The image is based on `myoung34/github-runner:ubuntu-jammy` and adds the Rails CI toolchain plus local PostgreSQL. Railway containers are non-privileged, so workflows start a throwaway PostgreSQL cluster in `/tmp` instead of using Docker service containers.
+The image is based on a pinned `myoung34/github-runner:<version>-ubuntu-jammy` tag and adds the Rails CI toolchain plus local PostgreSQL. Railway containers are non-privileged, so workflows start a throwaway PostgreSQL cluster in `/tmp` instead of using Docker service containers.
 
 A startup wrapper removes stale local registration files before delegating to the upstream entrypoint. This prevents restart loops when Railway restarts a container after deregistration was interrupted.
 
@@ -18,6 +18,10 @@ A startup wrapper removes stale local registration files before delegating to th
 - `GITHUB_HOST=github.com`
 
 Ephemeral mode ensures GitHub never assigns a second job to a runner with residue from the first. Railway recreates capacity according to the autoscaler replica target. Configuration credentials must remain available to the upstream signal handler so idle scale-down can deregister the runner cleanly.
+
+## Runner version
+
+Auto-update is disabled, so GitHub stops sending jobs to the runner once its version falls too far behind (about 30 days after a newer release). The containers then exit with `Runner version vX is deprecated and cannot receive messages`, and jobs stay queued. To upgrade, bump the tag in `Dockerfile` to the latest `myoung34/github-runner` `*-ubuntu-jammy` release and redeploy the Railway service.
 
 ## Toolchain
 

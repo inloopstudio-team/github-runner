@@ -6,7 +6,9 @@
 # This image adds the Rails CI toolchain + a local Postgres so GitHub Actions
 # services: containers are not needed (Railway containers are non-privileged).
 # Postgres is started per-job by a Start Postgres workflow step (initdb /tmp, trust auth).
-FROM myoung34/github-runner:ubuntu-jammy
+# Pinned: with DISABLE_AUTO_UPDATE GitHub rejects runners ~30 days after a newer
+# release ("Runner version ... is deprecated"), so bump this tag and redeploy monthly.
+FROM myoung34/github-runner:2.338.2-ubuntu-jammy
 
 USER root
 ENV DEBIAN_FRONTEND=noninteractive
